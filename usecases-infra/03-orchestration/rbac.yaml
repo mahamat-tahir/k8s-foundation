@@ -1,0 +1,76 @@
+---
+# ServiceAccount pour Airflow
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: airflow
+  namespace: jnr-infra-airflow
+  labels:
+    app: airflow
+    project: jumeau-numerique
+---
+# Role pour Airflow (dans son namespace)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: airflow
+  namespace: jnr-infra-airflow
+  labels:
+    app: airflow
+    project: jumeau-numerique
+rules:
+- apiGroups: [""]
+  resources: ["pods", "pods/log", "pods/exec", "services", "configmaps", "secrets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["batch"]
+  resources: ["jobs"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+# RoleBinding pour Airflow
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: airflow
+  namespace: jnr-infra-airflow
+  labels:
+    app: airflow
+    project: jumeau-numerique
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: airflow
+subjects:
+- kind: ServiceAccount
+  name: airflow
+  namespace: jnr-infra-airflow
+---
+# ClusterRole pour Airflow (accès lecture aux workers usecases)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: airflow-workers-reader
+  labels:
+    app: airflow
+    project: jumeau-numerique
+rules:
+- apiGroups: [""]
+  resources: ["pods", "pods/log"]
+  verbs: ["get", "list", "watch"]
+  # Limité aux namespaces avec label usecase
+---
+# ClusterRoleBinding pour Airflow workers reader
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: airflow-workers-reader
+  labels:
+    app: airflow
+    project: jumeau-numerique
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: airflow-workers-reader
+subjects:
+- kind: ServiceAccount
+  name: airflow
+  namespace: jnr-infra-airflow

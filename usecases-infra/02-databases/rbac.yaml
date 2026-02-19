@@ -1,0 +1,45 @@
+---
+# ServiceAccount pour ArangoDB Database
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: arangodb-database
+  namespace: jnr-infra-databases
+  labels:
+    app: arangodb
+    project: jumeau-numerique
+---
+# Role pour ArangoDB Database
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: arangodb-database
+  namespace: jnr-infra-databases
+  labels:
+    app: arangodb
+    project: jumeau-numerique
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "endpoints", "persistentvolumeclaims", "events", "configmaps", "secrets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "statefulsets"]
+  verbs: ["get", "list", "watch"]
+---
+# RoleBinding pour ArangoDB Database
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: arangodb-database
+  namespace: jnr-infra-databases
+  labels:
+    app: arangodb
+    project: jumeau-numerique
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: arangodb-database
+subjects:
+- kind: ServiceAccount
+  name: arangodb-database
+  namespace: jnr-infra-databases

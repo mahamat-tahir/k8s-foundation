@@ -1,0 +1,66 @@
+---
+# ============================================================================
+# Namespaces pour Usecase: NCM
+# ============================================================================
+# Généré automatiquement le 2026-02-11
+# ============================================================================
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-ncm-workers
+  labels:
+    name: jnr-ncm-workers
+    project: jumeau-numerique
+    usecase: "ncm"
+    tier: compute
+    component: airflow-workers
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: restricted
+  annotations:
+    description: "Airflow Workers pour usecase NCM"
+    team: "data-ncm"
+    cost-center: "jnr-ncm"
+    onboarded: "2026-02-11"
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-ncm-streaming
+  labels:
+    name: jnr-ncm-streaming
+    project: jumeau-numerique
+    usecase: "ncm"
+    tier: compute
+    component: flink-jobs
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: baseline
+  annotations:
+    description: "Flink Jobs pour usecase NCM"
+    team: "data-ncm"
+    cost-center: "jnr-ncm"
+    onboarded: "2026-02-11"
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-ncm-api
+  labels:
+    name: jnr-ncm-api
+    project: jumeau-numerique
+    usecase: "ncm"
+    tier: application
+    component: fastapi
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: restricted
+  annotations:
+    description: "FastAPI pour usecase NCM"
+    team: "data-ncm"
+    cost-center: "jnr-ncm"
+    onboarded: "2026-02-11"

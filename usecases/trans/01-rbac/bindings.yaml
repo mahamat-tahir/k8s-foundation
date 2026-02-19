@@ -1,0 +1,128 @@
+---
+# ============================================================================
+# RoleBindings pour Usecase: TRANS
+# ============================================================================
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: trans-airflow-worker-binding
+  namespace: jnr-trans-workers
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: trans-airflow-worker-role
+subjects:
+  - kind: ServiceAccount
+    name: trans-airflow-worker-sa
+    namespace: jnr-trans-workers
+
+---
+# RoleBinding pour Workers modifier les jobs Flink (cross-namespace)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: trans-worker-flink-update-binding
+  namespace: jnr-trans-streaming
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: trans-flink-update-role
+subjects:
+  - kind: ServiceAccount
+    name: trans-airflow-worker-sa
+    namespace: jnr-trans-workers
+
+---
+# RoleBinding pour Workers modifier les Traefik Middlewares (namespace workers)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: trans-worker-middleware-update-binding-workers
+  namespace: jnr-trans-workers
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: trans-middleware-update-role-workers
+subjects:
+  - kind: ServiceAccount
+    name: trans-airflow-worker-sa
+    namespace: jnr-trans-workers
+
+---
+# RoleBinding pour Workers modifier les Traefik Middlewares (cross-namespace streaming)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: trans-worker-middleware-update-binding-streaming
+  namespace: jnr-trans-streaming
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: trans-middleware-update-role-streaming
+subjects:
+  - kind: ServiceAccount
+    name: trans-airflow-worker-sa
+    namespace: jnr-trans-workers
+
+---
+# RoleBinding pour Workers modifier les Traefik Middlewares (cross-namespace api)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: trans-worker-middleware-update-binding-api
+  namespace: jnr-trans-api
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: trans-middleware-update-role-api
+subjects:
+  - kind: ServiceAccount
+    name: trans-airflow-worker-sa
+    namespace: jnr-trans-workers
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: trans-flink-jobmanager-binding
+  namespace: jnr-trans-streaming
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: trans-flink-role
+subjects:
+  - kind: ServiceAccount
+    name: trans-flink-jobmanager-sa
+    namespace: jnr-trans-streaming
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: trans-flink-taskmanager-binding
+  namespace: jnr-trans-streaming
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: trans-flink-role
+subjects:
+  - kind: ServiceAccount
+    name: trans-flink-taskmanager-sa
+    namespace: jnr-trans-streaming
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: trans-fastapi-binding
+  namespace: jnr-trans-api
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: trans-fastapi-role
+subjects:
+  - kind: ServiceAccount
+    name: trans-fastapi-sa
+    namespace: jnr-trans-api

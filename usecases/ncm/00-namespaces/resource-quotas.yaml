@@ -1,0 +1,113 @@
+---
+# ============================================================================
+# ResourceQuotas pour Usecase: NCM
+# ============================================================================
+
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ncm-workers-quota
+  namespace: jnr-ncm-workers
+spec:
+  hard:
+    requests.cpu: "2"
+    requests.memory: "4Gi"
+    limits.cpu: "4"
+    limits.memory: "8Gi"
+    pods: "20"
+
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: ncm-workers-limits
+  namespace: jnr-ncm-workers
+spec:
+  limits:
+  - max:
+      cpu: "2"
+      memory: "4Gi"
+    min:
+      cpu: "100m"
+      memory: "128Mi"
+    default:
+      cpu: "500m"
+      memory: "1Gi"
+    defaultRequest:
+      cpu: "250m"
+      memory: "512Mi"
+    type: Container
+
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ncm-streaming-quota
+  namespace: jnr-ncm-streaming
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: "8Gi"
+    limits.cpu: "8"
+    limits.memory: "16Gi"
+    pods: "15"
+
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: ncm-streaming-limits
+  namespace: jnr-ncm-streaming
+spec:
+  limits:
+  - max:
+      cpu: "4"
+      memory: "8Gi"
+    min:
+      cpu: "100m"
+      memory: "256Mi"
+    default:
+      cpu: "1"
+      memory: "2Gi"
+    defaultRequest:
+      cpu: "500m"
+      memory: "1Gi"
+    type: Container
+
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ncm-api-quota
+  namespace: jnr-ncm-api
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: "2Gi"
+    limits.cpu: "2"
+    limits.memory: "4Gi"
+    pods: "10"
+    services.loadbalancers: "0"
+
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: ncm-api-limits
+  namespace: jnr-ncm-api
+spec:
+  limits:
+  - max:
+      cpu: "1"
+      memory: "2Gi"
+    min:
+      cpu: "50m"
+      memory: "64Mi"
+    default:
+      cpu: "200m"
+      memory: "512Mi"
+    defaultRequest:
+      cpu: "100m"
+      memory: "256Mi"
+    type: Container

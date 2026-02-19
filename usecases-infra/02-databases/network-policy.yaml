@@ -1,0 +1,80 @@
+---
+# NetworkPolicy pour Databases namespace (ArangoDB)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: databases-netpol
+  namespace: jnr-infra-databases
+  labels:
+    project: jumeau-numerique
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Accepter depuis Operators (gestion cluster)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: jnr-infra-operators
+  # Accepter depuis Orchestration (Airflow queries)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: jnr-infra-airflow
+    ports:
+    - protocol: TCP
+      port: 8529  # ArangoDB HTTP
+  # Accepter depuis System (backups)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: jnr-infra-system
+    ports:
+    - protocol: TCP
+      port: 8529
+  # Accepter depuis toutes les APIs usecases
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          layer: usecase
+          component: api
+    ports:
+    - protocol: TCP
+      port: 8529
+  # Accepter depuis Observability (monitoring)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: jnr-infra-observability
+    ports:
+    - protocol: TCP
+      port: 8529  # Metrics endpoint
+  # Accepter depuis Ingress (Traefik -> ArangoDB WebUI)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: jnr-infra-ingress
+    ports:
+    - protocol: TCP
+      port: 8529  # ArangoDB WebUI
+  egress:
+  # Communication inter-pods ArangoDB (cluster)
+  - to:
+    - podSelector: {}
+    ports:
+    - protocol: TCP
+      port: 8529
+  # Sortie HTTPS vers Azure Storage Account (backups)
+  - ports:
+    - protocol: TCP
+      port: 443
+  # DNS
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53

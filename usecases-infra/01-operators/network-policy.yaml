@@ -1,0 +1,55 @@
+---
+# NetworkPolicy pour Operators namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: operators-netpol
+  namespace: jnr-infra-operators
+  labels:
+    project: jumeau-numerique
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Accepter monitoring depuis observability
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: jnr-infra-observability
+    ports:
+    - protocol: TCP
+      port: 8080  # Metrics endpoint
+  egress:
+  # Sortie vers API Kubernetes (opérateurs)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: TCP
+      port: 443
+  # Sortie vers databases namespace (gestion CRDs ArangoDB)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: jnr-infra-databases
+  # Sortie vers usecases streaming (gestion Flink CRDs)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          layer: usecase
+          component: streaming
+  # Sortie HTTPS vers Azure (EventHub, StorageAccount)
+  - ports:
+    - protocol: TCP
+      port: 443
+  # DNS
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53

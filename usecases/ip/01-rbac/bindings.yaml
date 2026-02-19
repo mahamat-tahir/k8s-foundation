@@ -1,0 +1,128 @@
+---
+# ============================================================================
+# RoleBindings pour Usecase: IP
+# ============================================================================
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ip-airflow-worker-binding
+  namespace: jnr-ip-workers
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ip-airflow-worker-role
+subjects:
+  - kind: ServiceAccount
+    name: ip-airflow-worker-sa
+    namespace: jnr-ip-workers
+
+---
+# RoleBinding pour Workers modifier les jobs Flink (cross-namespace)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ip-worker-flink-update-binding
+  namespace: jnr-ip-streaming
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ip-flink-update-role
+subjects:
+  - kind: ServiceAccount
+    name: ip-airflow-worker-sa
+    namespace: jnr-ip-workers
+
+---
+# RoleBinding pour Workers modifier les Traefik Middlewares (namespace workers)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ip-worker-middleware-update-binding-workers
+  namespace: jnr-ip-workers
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ip-middleware-update-role-workers
+subjects:
+  - kind: ServiceAccount
+    name: ip-airflow-worker-sa
+    namespace: jnr-ip-workers
+
+---
+# RoleBinding pour Workers modifier les Traefik Middlewares (cross-namespace streaming)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ip-worker-middleware-update-binding-streaming
+  namespace: jnr-ip-streaming
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ip-middleware-update-role-streaming
+subjects:
+  - kind: ServiceAccount
+    name: ip-airflow-worker-sa
+    namespace: jnr-ip-workers
+
+---
+# RoleBinding pour Workers modifier les Traefik Middlewares (cross-namespace api)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ip-worker-middleware-update-binding-api
+  namespace: jnr-ip-api
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ip-middleware-update-role-api
+subjects:
+  - kind: ServiceAccount
+    name: ip-airflow-worker-sa
+    namespace: jnr-ip-workers
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ip-flink-jobmanager-binding
+  namespace: jnr-ip-streaming
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ip-flink-role
+subjects:
+  - kind: ServiceAccount
+    name: ip-flink-jobmanager-sa
+    namespace: jnr-ip-streaming
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ip-flink-taskmanager-binding
+  namespace: jnr-ip-streaming
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ip-flink-role
+subjects:
+  - kind: ServiceAccount
+    name: ip-flink-taskmanager-sa
+    namespace: jnr-ip-streaming
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ip-fastapi-binding
+  namespace: jnr-ip-api
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ip-fastapi-role
+subjects:
+  - kind: ServiceAccount
+    name: ip-fastapi-sa
+    namespace: jnr-ip-api

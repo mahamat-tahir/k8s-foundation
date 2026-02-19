@@ -1,0 +1,66 @@
+---
+# ============================================================================
+# Namespaces pour Usecase: TRANS
+# ============================================================================
+# Généré automatiquement le 2026-02-11
+# ============================================================================
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-trans-workers
+  labels:
+    name: jnr-trans-workers
+    project: jumeau-numerique
+    usecase: "trans"
+    tier: compute
+    component: airflow-workers
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: restricted
+  annotations:
+    description: "Airflow Workers pour usecase TRANS"
+    team: "data-trans"
+    cost-center: "jnr-trans"
+    onboarded: "2026-02-11"
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-trans-streaming
+  labels:
+    name: jnr-trans-streaming
+    project: jumeau-numerique
+    usecase: "trans"
+    tier: compute
+    component: flink-jobs
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: baseline
+  annotations:
+    description: "Flink Jobs pour usecase TRANS"
+    team: "data-trans"
+    cost-center: "jnr-trans"
+    onboarded: "2026-02-11"
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-trans-api
+  labels:
+    name: jnr-trans-api
+    project: jumeau-numerique
+    usecase: "trans"
+    tier: application
+    component: fastapi
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: restricted
+  annotations:
+    description: "FastAPI pour usecase TRANS"
+    team: "data-trans"
+    cost-center: "jnr-trans"
+    onboarded: "2026-02-11"

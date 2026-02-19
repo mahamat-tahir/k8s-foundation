@@ -1,0 +1,146 @@
+---
+# ============================================================================
+# Namespaces Infrastructure Partagée - Architecture Multi-Usecase Granulaire
+# ============================================================================
+# Organisation granulaire avec 7 namespaces infrastructure:
+# - jnr-infra-operators     : Opérateurs (ArangoDB, Flink, Strimzi, CNPG)
+# - jnr-infra-databases     : Base de données ArangoDB (8 nodes, partagée)
+# - jnr-infra-airflow       : Airflow Scheduler/Webserver/Triggerer (partagé)
+# - jnr-infra-ingress       : Traefik Ingress Controller + Cert-Manager
+# - jnr-infra-observability : Prometheus, Grafana, Loki, Jaeger
+# - jnr-infra-dashboard     : IHM Build-SI (Interface de visualisation)
+# - jnr-infra-system        : ArgoCD (GitOps - Déploiement automatisé)
+# ============================================================================
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-infra-operators
+  labels:
+    name: jnr-infra-operators
+    project: jumeau-numerique
+    layer: infrastructure
+    component: operators
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: baseline
+  annotations:
+    description: "Opérateurs Kubernetes - ArangoDB Operator, Flink Operator"
+    team: "platform"
+    cost-center: "jnr-infra"
+    gitlab-project: "infrastructure/operators"
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-infra-databases
+  labels:
+    name: jnr-infra-databases
+    project: jumeau-numerique
+    layer: infrastructure
+    component: databases
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: baseline
+  annotations:
+    description: "Base de données partagée - ArangoDB Cluster"
+    team: "dba"
+    cost-center: "jnr-infra"
+    gitlab-project: "infrastructure/databases"
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-infra-airflow
+  labels:
+    name: jnr-infra-airflow
+    project: jumeau-numerique
+    layer: infrastructure
+    component: orchestration
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: restricted
+  annotations:
+    description: "Airflow Scheduler/Webserver partagé pour tous les usecases"
+    team: "data-engineering"
+    cost-center: "jnr-infra"
+    gitlab-project: "infrastructure/orchestration"
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-infra-ingress
+  labels:
+    name: jnr-infra-ingress
+    project: jumeau-numerique
+    layer: infrastructure
+    component: ingress
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: baseline
+  annotations:
+    description: "Ingress Controller - Traefik LoadBalancer"
+    team: "platform"
+    cost-center: "jnr-infra"
+    gitlab-project: "infrastructure/ingress"
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-infra-observability
+  labels:
+    name: jnr-infra-observability
+    project: jumeau-numerique
+    layer: infrastructure
+    component: observability
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: baseline
+  annotations:
+    description: "Observability Stack - Prometheus, Grafana, Loki, Jaeger"
+    team: "sre"
+    cost-center: "jnr-infra"
+    gitlab-project: "infrastructure/observability"
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-infra-dashboard
+  labels:
+    name: jnr-infra-dashboard
+    project: jumeau-numerique
+    layer: infrastructure
+    component: dashboard
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: baseline
+  annotations:
+    description: "IHM Build-SI - Interface de visualisation"
+    team: "platform"
+    cost-center: "jnr-infra"
+    gitlab-project: "infrastructure/dashboard"
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jnr-infra-system
+  labels:
+    name: jnr-infra-system
+    project: jumeau-numerique
+    layer: infrastructure
+    component: gitops
+    managed-by: gitops
+    network-policy: enabled
+    pod-security.kubernetes.io/enforce: baseline
+  annotations:
+    description: "ArgoCD GitOps - Déploiement automatisé des NS/RBAC/NETPOL"
+    team: "platform"
+    cost-center: "jnr-infra"
+    gitlab-project: "infrastructure/gitops"

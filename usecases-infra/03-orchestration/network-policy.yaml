@@ -1,0 +1,78 @@
+---
+# NetworkPolicy pour Orchestration namespace (Airflow)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orchestration-netpol
+  namespace: jnr-infra-airflow
+  labels:
+    project: jumeau-numerique
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Accepter depuis Ingress (Traefik -> Airflow Webserver)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: jnr-infra-ingress
+    ports:
+    - protocol: TCP
+      port: 8080  # Airflow Webserver
+  # Accepter depuis Workers usecases (callbacks vers scheduler)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          layer: usecase
+          component: workers
+    ports:
+    - protocol: TCP
+      port: 8793  # Airflow Scheduler
+  # Accepter depuis Observability (monitoring)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: jnr-infra-observability
+    ports:
+    - protocol: TCP
+      port: 8080  # Metrics
+  egress:
+  # Communication inter-composants Airflow
+  - to:
+    - podSelector: {}
+  # Sortie vers Databases (ArangoDB queries)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: jnr-infra-databases
+    ports:
+    - protocol: TCP
+      port: 8529
+  # Sortie vers tous les Workers usecases
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          layer: usecase
+          component: workers
+  # Sortie vers API Kubernetes (gestion pods/jobs)
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: TCP
+      port: 443
+  # Sortie HTTPS vers Azure (EventHub, StorageAccount)
+  - ports:
+    - protocol: TCP
+      port: 443
+  # DNS
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53

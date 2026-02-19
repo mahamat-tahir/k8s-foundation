@@ -1,0 +1,226 @@
+---
+# ====================================================================================================================
+# ResourceQuotas et LimitRanges pour les Namespaces Infrastructure
+# ====================================================================================================================
+# Quotas alloués par namespace infrastructure pour garantir la disponibilité des ressources partagées
+# ====================================================================================================================
+
+---
+# ResourceQuota pour jnr-infra-operators
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: operators-quota
+  namespace: jnr-infra-operators
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: "8Gi"
+    limits.cpu: "8"
+    limits.memory: "16Gi"
+    pods: "20"
+---
+# ResourceQuota pour jnr-infra-databases
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: databases-quota
+  namespace: jnr-infra-databases
+spec:
+  hard:
+    requests.cpu: "12"
+    requests.memory: "24Gi"
+    limits.cpu: "24"
+    limits.memory: "48Gi"
+    pods: "30"
+    persistentvolumeclaims: "10"
+---
+# ResourceQuota pour jnr-infra-airflow
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: orchestration-quota
+  namespace: jnr-infra-airflow
+spec:
+  hard:
+    requests.cpu: "8"
+    requests.memory: "16Gi"
+    limits.cpu: "16"
+    limits.memory: "32Gi"
+    pods: "50"
+---
+# ResourceQuota pour jnr-infra-ingress
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ingress-quota
+  namespace: jnr-infra-ingress
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: "8Gi"
+    limits.cpu: "8"
+    limits.memory: "16Gi"
+    pods: "20"
+---
+# ResourceQuota pour jnr-infra-observability
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: observability-quota
+  namespace: jnr-infra-observability
+spec:
+  hard:
+    requests.cpu: "8"
+    requests.memory: "16Gi"
+    limits.cpu: "16"
+    limits.memory: "32Gi"
+    pods: "30"
+    persistentvolumeclaims: "20"
+---
+# ResourceQuota pour jnr-infra-system
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: system-quota
+  namespace: jnr-infra-system
+spec:
+  hard:
+    requests.cpu: "2"
+    requests.memory: "4Gi"
+    limits.cpu: "4"
+    limits.memory: "8Gi"
+    pods: "20"
+
+---
+# LimitRange pour jnr-infra-operators
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: operators-limits
+  namespace: jnr-infra-operators
+spec:
+  limits:
+  - max:
+      cpu: "2"
+      memory: "4Gi"
+    min:
+      cpu: "100m"
+      memory: "128Mi"
+    default:
+      cpu: "500m"
+      memory: "512Mi"
+    defaultRequest:
+      cpu: "250m"
+      memory: "256Mi"
+    type: Container
+---
+# LimitRange pour jnr-infra-databases
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: databases-limits
+  namespace: jnr-infra-databases
+spec:
+  limits:
+  - max:
+      cpu: "8"
+      memory: "16Gi"
+    min:
+      cpu: "500m"
+      memory: "1Gi"
+    default:
+      cpu: "2"
+      memory: "4Gi"
+    defaultRequest:
+      cpu: "1"
+      memory: "2Gi"
+    type: Container
+---
+# LimitRange pour jnr-infra-airflow
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: orchestration-limits
+  namespace: jnr-infra-airflow
+spec:
+  limits:
+  - max:
+      cpu: "4"
+      memory: "8Gi"
+    min:
+      cpu: "250m"
+      memory: "512Mi"
+    default:
+      cpu: "1"
+      memory: "2Gi"
+    defaultRequest:
+      cpu: "500m"
+      memory: "1Gi"
+    type: Container
+---
+# LimitRange pour jnr-infra-ingress
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: ingress-limits
+  namespace: jnr-infra-ingress
+spec:
+  limits:
+  - max:
+      cpu: "2"
+      memory: "4Gi"
+    min:
+      cpu: "100m"
+      memory: "128Mi"
+    default:
+      cpu: "500m"
+      memory: "512Mi"
+    defaultRequest:
+      cpu: "250m"
+      memory: "256Mi"
+    type: Container
+---
+# LimitRange pour jnr-infra-observability
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: observability-limits
+  namespace: jnr-infra-observability
+spec:
+  limits:
+  - max:
+      cpu: "4"
+      memory: "8Gi"
+    min:
+      cpu: "100m"
+      memory: "256Mi"
+    default:
+      cpu: "1"
+      memory: "2Gi"
+    defaultRequest:
+      cpu: "500m"
+      memory: "1Gi"
+    type: Container
+---
+# LimitRange pour jnr-infra-system
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: system-limits
+  namespace: jnr-infra-system
+spec:
+  limits:
+  - max:
+      cpu: "1"
+      memory: "2Gi"
+    min:
+      cpu: "50m"
+      memory: "64Mi"
+    default:
+      cpu: "200m"
+      memory: "256Mi"
+    defaultRequest:
+      cpu: "100m"
+      memory: "128Mi"
+    type: Container

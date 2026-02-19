@@ -1,0 +1,63 @@
+---
+# NetworkPolicy pour Observability namespace (Prometheus/Fluentd)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: observability-netpol
+  namespace: jnr-infra-observability
+  labels:
+    project: jumeau-numerique
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Accepter depuis Ingress (Grafana WebUI)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: jnr-infra-ingress
+    ports:
+    - protocol: TCP
+      port: 3000  # Grafana
+    - protocol: TCP
+      port: 9090  # Prometheus
+  # Communication interne (Grafana -> Prometheus)
+  - from:
+    - podSelector: {}
+  egress:
+  # Communication interne
+  - to:
+    - podSelector: {}
+  # Scraping metrics de tous les namespaces infrastructure
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          layer: infrastructure
+    ports:
+    - protocol: TCP
+      port: 8080
+    - protocol: TCP
+      port: 9090
+  # Scraping metrics de tous les namespaces usecases
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          layer: usecase
+    ports:
+    - protocol: TCP
+      port: 8000  # FastAPI metrics
+    - protocol: TCP
+      port: 9249  # Flink metrics
+  # Lecture logs de tous les pods (Fluentd)
+  - to:
+    - namespaceSelector: {}
+  # DNS
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53
